@@ -1,0 +1,257 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | RadFlow</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f6f8;
+            color: #17364b;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #102d46;
+            color: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 25px; font-weight: bold; }
+        .logo span { color: #36c2bd; }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 45px auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 0.85fr 1.15fr;
+            gap: 35px;
+            align-items: center;
+        }
+
+        .intro { padding: 25px; }
+
+        .intro .tag {
+            color: #078b91;
+            font-weight: bold;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .intro h1 {
+            font-size: 39px;
+            line-height: 1.2;
+            margin: 18px 0;
+        }
+
+        .intro p {
+            color: #687e8d;
+            line-height: 1.8;
+        }
+
+        .features {
+            margin-top: 28px;
+            line-height: 2.5;
+            color: #456273;
+        }
+
+        .card {
+            background: white;
+            padding: 38px;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(20, 55, 75, 0.08);
+        }
+
+        .card h2 { font-size: 27px; margin-bottom: 8px; }
+
+        .subtitle {
+            color: #80909b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .messages {
+            background: #fff0f0;
+            color: #b42318;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 17px;
+        }
+
+        .field { margin-bottom: 17px; }
+        .full { grid-column: 1 / -1; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce5e9;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #078b91;
+            box-shadow: 0 0 0 3px rgba(7,139,145,.1);
+        }
+
+        .error {
+            color: #d92d20;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .helptext {
+            color: #82909b;
+            font-size: 11px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .role {
+            background: #eaf7f6;
+            padding: 14px;
+            border-radius: 8px;
+            color: #087f80;
+            font-size: 13px;
+            margin: 5px 0 20px;
+        }
+
+        button {
+            width: 100%;
+            background: #078b91;
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #066f76; }
+
+        .signin {
+            text-align: center;
+            font-size: 13px;
+            color: #758896;
+            margin-top: 22px;
+        }
+
+        .signin a { color: #078b91; font-weight: bold; }
+
+        @media(max-width: 750px) {
+            .container { grid-template-columns: 1fr; margin: 15px auto; }
+            .intro { padding: 10px; }
+            .intro h1 { font-size: 30px; }
+            .card { padding: 24px; }
+        }
+
+        @media(max-width: 450px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .full { grid-column: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">Rad<span>Flow</span></div>
+    <a href="{% url 'login' %}">Already have an account? Sign in</a>
+</nav>
+
+<main class="container">
+    <section class="intro">
+        <div class="tag">DIAGNOSTIC IMAGING MANAGEMENT</div>
+        <h1>Your healthcare journey, simplified.</h1>
+        <p>
+            Create your RadFlow account to conveniently manage
+            your diagnostic imaging appointments, track your
+            schedule, and stay updated.
+        </p>
+
+        <div class="features">
+            ✓ Easy appointment management<br>
+            ✓ Track your appointment status<br>
+            ✓ Receive important notifications<br>
+            ✓ Secure patient account
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Create your account</h2>
+        <p class="subtitle">Fill in your information to get started.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="messages">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="messages">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="field {% if field.name == 'email' or field.name == 'contact_number' or field.name == 'password1' or field.name == 'password2' %}full{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="error">{{ error }}</div>
+                        {% endfor %}
+                        {% if field.help_text %}
+                            <span class="helptext">{{ field.help_text }}</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="role">
+                <strong>Account type: Patient</strong><br>
+                Your account will be registered with Patient access.
+            </div>
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <div class="signin">
+            Already registered? <a href="{% url 'login' %}">Sign in here</a>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

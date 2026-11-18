@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Patient Dashboard | RadFlow</title>
+    <style>
+        body { margin:0; font-family:Arial,sans-serif; background:#f1f6f8; color:#17364b; }
+        header { background:#102d46; color:white; padding:22px 7%; display:flex; justify-content:space-between; align-items:center; }
+        header strong { font-size:24px; }
+        header span { color:#36c2bd; }
+        main { max-width:1050px; margin:45px auto; padding:20px; }
+        .welcome { margin-bottom:30px; }
+        .welcome h1 { font-size:30px; }
+        .welcome p { color:#718493; }
+        .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+        .card { background:white; padding:25px; border-radius:12px; box-shadow:0 5px 20px #17364b0c; }
+        .card h3 { color:#078b91; }
+        .card p { color:#718493; font-size:14px; }
+        .logout { background:#078b91; color:white; padding:10px 16px; border:0; border-radius:6px; cursor:pointer; }
+        @media(max-width:650px) { .cards { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<header>
+    <strong>Rad<span>Flow</span></strong>
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="logout" type="submit">Log Out</button>
+    </form>
+</header>
+
+<main>
+    <section class="welcome">
+        <h1>Welcome, {{ request.user.first_name }}!</h1>
+        <p>Here is your patient dashboard.</p>
+    </section>
+
+    <section class="cards">
+        <div class="card">
+            <h3>Appointments</h3>
+            <p>View and manage your imaging appointments.</p>
+        </div>
+        <div class="card">
+            <h3>Appointment History</h3>
+            <p>Review your previous appointments.</p>
+        </div>
+        <div class="card">
+            <h3>Notifications</h3>
+            <p>Stay updated with important information.</p>
+        </div>
+        <div class="card">
+            <h3><a href="{% url 'profile' %}">My Profile</a></h3>
+            <p>View and update your personal information.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>
