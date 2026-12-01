@@ -1,37 +1,40 @@
 {% extends "accounts/base.html" %}
 
+{% block title %}My Appointments | RadFlow{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
+<div class="card">
     <h2>My Appointments</h2>
-    <p>View your scheduled imaging appointments below.</p>
+    <p>View and manage your scheduled imaging appointments.</p>
 
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">
+            <div class="alert">
                 {{ message }}
             </div>
         {% endfor %}
     {% endif %}
 
-    <a href="{% url 'book_appointment' %}" class="btn btn-primary mb-3">
+    <a href="{% url 'book_appointment' %}" class="btn">
         Book New Appointment
     </a>
 
     {% if appointments %}
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped">
+        <div style="overflow-x: auto; margin-top: 20px;">
+            <table>
                 <thead>
                     <tr>
                         <th>Reference Number</th>
-                        <th>Imaging Service</th>
+                        <th>Service</th>
                         <th>Equipment</th>
                         <th>Date</th>
-                        <th>Start Time</th>
-                        <th>End Time</th>
+                        <th>Time</th>
                         <th>Status</th>
                         <th>Remarks</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     {% for appointment in appointments %}
                         <tr>
@@ -39,17 +42,51 @@
                             <td>{{ appointment.service.service_name }}</td>
                             <td>{{ appointment.time_slot.equipment.equipment_name }}</td>
                             <td>{{ appointment.time_slot.slot_date }}</td>
-                            <td>{{ appointment.time_slot.start_time }}</td>
-                            <td>{{ appointment.time_slot.end_time }}</td>
+                            <td>
+                                {{ appointment.time_slot.start_time }}
+                                - {{ appointment.time_slot.end_time }}
+                            </td>
                             <td>{{ appointment.appointment_status }}</td>
                             <td>{{ appointment.remarks|default:"—" }}</td>
+
+                            <td>
+                                {% if appointment.appointment_status == "Scheduled" or appointment.appointment_status == "Rescheduled" %}
+
+                                    <a
+                                        href="{% url 'reschedule_appointment' appointment.id %}"
+                                        class="btn"
+                                        style="margin-bottom: 5px;"
+                                    >
+                                        Reschedule
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'cancel_appointment' appointment.id %}"
+                                        onsubmit="return confirm('Are you sure you want to cancel this appointment?');"
+                                    >
+                                        {% csrf_token %}
+                                        <button
+                                            type="submit"
+                                            style="background: #c0392b;"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </form>
+
+                                {% else %}
+                                    <span>No actions available</span>
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     {% else %}
-        <p>You don't have any appointments yet.</p>
+        <p style="margin-top: 20px;">
+            You don't have any appointments yet.
+        </p>
     {% endif %}
 </div>
 {% endblock %}
