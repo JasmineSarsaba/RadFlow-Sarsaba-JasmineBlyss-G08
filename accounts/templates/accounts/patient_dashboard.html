@@ -40,6 +40,14 @@
         <div class="card">
             <h3>Appointments</h3>
             <p>View and manage your imaging appointments.</p>
+
+            <a href="{% url 'book_appointment' %}" class="btn">
+                Book an Appointment
+            </a>
+
+            <a href="{% url 'my_appointments' %}" class="btn">
+                View My Appointments
+            </a>
         </div>
         <div class="card">
             <h3>Appointment History</h3>

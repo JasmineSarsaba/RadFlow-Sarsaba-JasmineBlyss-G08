@@ -1,0 +1,79 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Manage Appointments | RadFlow{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Manage Patient Appointments</h2>
+    <p>View appointments and update their statuses.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if appointments %}
+        <div style="overflow-x: auto; margin-top: 20px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Patient</th>
+                        <th>Service</th>
+                        <th>Equipment</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr>
+                        <td>{{ appointment.reference_number }}</td>
+                        <td>{{ appointment.patient.first_name }} {{ appointment.patient.last_name }}</td>
+                        <td>{{ appointment.service.service_name }}</td>
+                        <td>{{ appointment.time_slot.equipment.equipment_name }}</td>
+                        <td>{{ appointment.time_slot.slot_date }}</td>
+                        <td>
+                            {{ appointment.time_slot.start_time }}
+                            - {{ appointment.time_slot.end_time }}
+                        </td>
+                        <td>{{ appointment.appointment_status }}</td>
+                        <td>
+                            {% if appointment.appointment_status == "Scheduled" or appointment.appointment_status == "Rescheduled" %}
+                                <form method="POST" action="{% url 'update_appointment_status' appointment.id %}">
+                                    {% csrf_token %}
+                                    <select name="status" required>
+                                        <option value="">Select status</option>
+                                        <option value="In Progress">In Progress</option>
+                                        <option value="Cancelled">Cancelled</option>
+                                    </select>
+                                    <button type="submit">Update</button>
+                                </form>
+
+                            {% elif appointment.appointment_status == "In Progress" %}
+                                <form method="POST" action="{% url 'update_appointment_status' appointment.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="Completed">
+                                    <button type="submit">Mark Completed</button>
+                                </form>
+
+                            {% else %}
+                                No actions available
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No appointments found.</p>
+    {% endif %}
+</div>
+{% endblock %}
