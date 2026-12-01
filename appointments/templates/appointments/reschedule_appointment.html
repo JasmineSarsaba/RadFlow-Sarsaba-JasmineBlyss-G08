@@ -1,0 +1,57 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Reschedule Appointment | RadFlow{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Reschedule Appointment</h2>
+
+    <p>
+        Reference Number:
+        <strong>{{ appointment.reference_number }}</strong>
+    </p>
+
+    <p>
+        Current Service:
+        <strong>{{ appointment.service.service_name }}</strong>
+    </p>
+
+    <p>
+        Current Schedule:
+        {{ appointment.time_slot.slot_date }}
+        | {{ appointment.time_slot.start_time }}
+        - {{ appointment.time_slot.end_time }}
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <label for="{{ form.time_slot.id_for_label }}">
+            {{ form.time_slot.label }}
+        </label>
+
+        {{ form.time_slot }}
+        {{ form.time_slot.errors }}
+
+        <p style="margin-top: 15px;">
+            Please select an available time slot.
+        </p>
+
+        <button type="submit">Confirm Rescheduling</button>
+
+        <a href="{% url 'my_appointments' %}" class="btn">
+            Go Back
+        </a>
+    </form>
+</div>
+{% endblock %}

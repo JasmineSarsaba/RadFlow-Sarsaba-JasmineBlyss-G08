@@ -1,5 +1,6 @@
 from django import forms
 from django.utils import timezone
+from django.db.models import Q
 
 from .models import Appointment, ImagingService, TimeSlot
 
@@ -31,9 +32,13 @@ class AppointmentBookingForm(forms.ModelForm):
             is_active=True
         ).order_by("service_name")
 
+        today = timezone.localdate()
+        current_time = timezone.localtime().time()
+
         self.fields["time_slot"].queryset = TimeSlot.objects.filter(
+            Q(slot_date__gt=today) |
+            Q(slot_date=today, start_time__gt=current_time),
             slot_status=TimeSlot.Status.OPEN,
-            slot_date__gte=timezone.localdate(),
             equipment__equipment_status="Available",
         ).select_related(
             "equipment",
@@ -60,10 +65,10 @@ class AppointmentBookingForm(forms.ModelForm):
                     "This time slot is no longer available."
                 )
 
-            if time_slot.slot_date < timezone.localdate():
+            if time_slot.equipment.equipment_status != "Available":
                 self.add_error(
                     "time_slot",
-                    "You cannot book an appointment for a past date."
+                    "The selected equipment is currently unavailable."
                 )
 
             if Appointment.objects.filter(
@@ -80,3 +85,88 @@ class AppointmentBookingForm(forms.ModelForm):
                 )
 
         return cleaned_data
+
+
+class AppointmentRescheduleForm(forms.Form):
+
+    time_slot = forms.ModelChoiceField(
+        queryset=TimeSlot.objects.none(),
+        widget=forms.Select(attrs={
+            "class": "form-input",
+        }),
+        label="New Available Time Slot"
+    )
+
+    def __init__(self, *args, appointment=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.appointment = appointment
+
+        if appointment:
+            today = timezone.localdate()
+            current_time = timezone.localtime().time()
+
+            self.fields["time_slot"].queryset = TimeSlot.objects.filter(
+                Q(slot_date__gt=today) |
+                Q(slot_date=today, start_time__gt=current_time),
+                slot_status=TimeSlot.Status.OPEN,
+                equipment__equipment_status="Available",
+                equipment__modality=appointment.service.modality,
+            ).select_related(
+                "equipment",
+                "equipment__modality"
+            ).order_by("slot_date", "start_time")
+
+    def clean_time_slot(self):
+        time_slot = self.cleaned_data["time_slot"]
+
+        if time_slot.slot_status != TimeSlot.Status.OPEN:
+            raise forms.ValidationError(
+                "This time slot is no longer available."
+            )
+
+        if time_slot.equipment.equipment_status != "Available":
+            raise forms.ValidationError(
+                "The selected equipment is unavailable."
+            )
+
+        if time_slot.equipment.modality_id != self.appointment.service.modality_id:
+            raise forms.ValidationError(
+                "The selected equipment does not support this service."
+            )
+
+        today = timezone.localdate()
+        current_time = timezone.localtime().time()
+
+        if time_slot.slot_date < today or (
+            time_slot.slot_date == today and
+            time_slot.start_time <= current_time
+        ):
+            raise forms.ValidationError(
+                "You cannot reschedule to a past time slot."
+            )
+
+        overlapping = Appointment.objects.filter(
+            patient=self.appointment.patient,
+            time_slot__slot_date=time_slot.slot_date,
+            appointment_status__in=[
+                Appointment.Status.SCHEDULED,
+                Appointment.Status.RESCHEDULED,
+                Appointment.Status.IN_PROGRESS,
+            ]
+        ).exclude(
+            pk=self.appointment.pk
+        ).select_related("time_slot")
+
+        for other in overlapping:
+            other_slot = other.time_slot
+
+            if (
+                time_slot.start_time < other_slot.end_time and
+                time_slot.end_time > other_slot.start_time
+            ):
+                raise forms.ValidationError(
+                    "You already have another appointment during this time."
+                )
+
+        return time_slot
