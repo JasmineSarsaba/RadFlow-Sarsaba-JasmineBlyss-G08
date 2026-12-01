@@ -1,0 +1,48 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Book an Imaging Appointment</h2>
+    <p>Select an imaging service and an available time slot.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="mb-3">
+            <label for="{{ form.service.id_for_label }}">Imaging Service</label>
+            {{ form.service }}
+            {{ form.service.errors }}
+        </div>
+
+        <div class="mb-3">
+            <label for="{{ form.time_slot.id_for_label }}">Available Time Slot</label>
+            {{ form.time_slot }}
+            {{ form.time_slot.errors }}
+        </div>
+
+        <div class="mb-3">
+            <label for="{{ form.remarks.id_for_label }}">Remarks (Optional)</label>
+            {{ form.remarks }}
+            {{ form.remarks.errors }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Confirm Appointment
+        </button>
+
+        <a href="{% url 'my_appointments' %}" class="btn btn-secondary">
+            My Appointments
+        </a>
+    </form>
+</div>
+{% endblock %}
