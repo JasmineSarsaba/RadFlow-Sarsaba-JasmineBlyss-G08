@@ -1,0 +1,55 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>My Appointments</h2>
+    <p>View your scheduled imaging appointments below.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <a href="{% url 'book_appointment' %}" class="btn btn-primary mb-3">
+        Book New Appointment
+    </a>
+
+    {% if appointments %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Reference Number</th>
+                        <th>Imaging Service</th>
+                        <th>Equipment</th>
+                        <th>Date</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                        <tr>
+                            <td>{{ appointment.reference_number }}</td>
+                            <td>{{ appointment.service.service_name }}</td>
+                            <td>{{ appointment.time_slot.equipment.equipment_name }}</td>
+                            <td>{{ appointment.time_slot.slot_date }}</td>
+                            <td>{{ appointment.time_slot.start_time }}</td>
+                            <td>{{ appointment.time_slot.end_time }}</td>
+                            <td>{{ appointment.appointment_status }}</td>
+                            <td>{{ appointment.remarks|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>You don't have any appointments yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

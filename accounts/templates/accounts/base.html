@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RadFlow{% endblock %}</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f6f8;
+            color: #17364b;
+        }
+
+        header {
+            background: #102d46;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header strong { font-size: 24px; }
+        header span { color: #36c2bd; }
+
+        main {
+            max-width: 1050px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px #17364b0c;
+        }
+
+        button, .btn {
+            background: #078b91;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #dce5e9;
+            border-radius: 6px;
+            margin-top: 6px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .alert {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 6px;
+            background: #e1f5ed;
+            color: #176b45;
+        }
+
+        .errorlist { color: #b42318; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #dce5e9;
+            text-align: left;
+        }
+
+        th { background: #eaf2f5; }
+    </style>
+</head>
+
+<body>
+    <header>
+        <strong>Rad<span>Flow</span></strong>
+
+        {% if request.user.is_authenticated %}
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Log Out</button>
+            </form>
+        {% endif %}
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
