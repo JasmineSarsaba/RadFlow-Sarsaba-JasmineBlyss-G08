@@ -6,19 +6,19 @@ Full-stack Django application using Django templates for the frontend and Supaba
 
 Patients can book diagnostic imaging appointments, view their appointments, and manage eligible bookings. Healthcare staff can view appointments and update their statuses.
 
-**Patients**
+### Patients
 
-- **Book appointments** – select an available imaging service and future time slot.
-- **My Appointments** – view their own appointment records and current statuses.
-- **Reschedule appointments** – select another available time slot for an eligible appointment.
-- **Cancel appointments** – cancel eligible appointments while following the scheduling rules.
+- **Book appointments** – Select an available imaging service and future time slot.
+- **My Appointments** – View their own appointment records and current statuses.
+- **Reschedule appointments** – Select another available time slot for an eligible appointment.
+- **Cancel appointments** – Cancel eligible appointments while following the scheduling rules.
 
-**Healthcare Staff**
+### Healthcare Staff
 
-- **Appointment Management** – view patient appointments, including the imaging service, equipment, schedule, and appointment status.
-- **Update appointment status** – update appointments through the supported workflow: Scheduled or Rescheduled → In Progress → Completed. Eligible appointments may also be Cancelled.
+- **Appointment Management** – View patient appointments, including the imaging service, equipment, schedule, and appointment status.
+- **Update Appointment Status** – Update appointments through the supported workflow: Scheduled or Rescheduled → In Progress → Completed. Eligible appointments may also be Cancelled.
 
-**Appointment Statuses**
+### Appointment Statuses
 
 - Scheduled
 - Rescheduled
@@ -26,20 +26,20 @@ Patients can book diagnostic imaging appointments, view their appointments, and 
 - Completed
 - Cancelled
 
-**Relationships**
-
-The implemented appointment feature includes the following database relationships:
+### Database Relationships
 
 - `Modality` 1–* `ImagingService`
 - `Modality` 1–* `Equipment`
 - `Equipment` 1–* `TimeSlot`
 - `User` 1–* `Appointment` as the patient
 - `ImagingService` 1–* `Appointment`
-- `TimeSlot` 1–* `Appointment` (with a database constraint preventing multiple active appointments for the same slot)
+- `TimeSlot` 1–* `Appointment`
 - `Appointment` 1–* `AppointmentLog`
 - `User` 1–* `AppointmentLog` as `changed_by`
 
-**Business Rules Enforced**
+A database constraint prevents multiple active appointments from being assigned to the same time slot.
+
+### Business Rules Enforced
 
 - Only logged-in users can access protected appointment pages.
 - Patients can only view and manage their own appointments.
@@ -53,13 +53,80 @@ The implemented appointment feature includes the following database relationship
 - Cancelled appointments remain in the appointment history.
 - Appointment status changes are recorded in the appointment log.
 - Equipment status is updated when an appointment becomes In Progress or Completed.
+- Staff cancellation reopens the associated time slot.
 
 ## Account Feature
 
 - **Registration** – `/register/`. Patients can create an account using the registration form. Public registration creates Patient accounts.
-- **Login / Logout** – `/login/` and `/logout/`. Users can log in and securely log out of their accounts.
-- **Role-based dashboards** – `/dashboard/`. Users are redirected to the appropriate dashboard based on their assigned role: Patient or Staff.
-- **Profile** – `/profile/`. Users can view and manage their own profile information.
+- **Login / Logout** – `/login/` and `/logout/`. Users can securely log in and log out.
+- **Role-Based Dashboards** – `/dashboard/`. Users are redirected to the appropriate dashboard based on their assigned role: Patient or Staff.
+- **Profile** – `/profile/`. Users can view and update their own profile information.
+
+## PD3: Hardening and Testing
+
+The PD3 work focuses on improving the reliability, security, validation, and data integrity of the existing core features without introducing new major features.
+
+### Validation and Error Handling
+
+- Server-side form validation for account and appointment operations.
+- Business rule validation for appointment booking and management.
+- Success and error messages for user operations.
+- Custom 404 and 500 error pages.
+- Invalid appointment IDs are handled using appropriate object retrieval and access restrictions.
+
+### Security and Access Control
+
+- Login protection for restricted pages.
+- Role-based access checks for Patient and Staff operations.
+- Patients can only access their own appointment records.
+- POST-only handling for sensitive update and cancellation operations.
+- CSRF protection for forms.
+- Django ORM used for database operations.
+- Environment variables used for sensitive configuration.
+- `.env` excluded from version control.
+
+### Data Integrity
+
+- Database constraints and model validation for important business rules.
+- Foreign key deletion behavior configured to protect related records.
+- Database transactions used for appointment operations.
+- Redirect-after-POST behavior to prevent duplicate form submissions.
+- Related database objects retrieved efficiently using `select_related` where appropriate.
+
+## Automated Tests
+
+RadFlow includes automated Django tests for account management, appointment booking, appointment management, access restrictions, and custom error pages.
+
+The tests cover:
+
+- Patient registration and duplicate email validation.
+- Login and logout behavior.
+- Role-based dashboard access.
+- Profile access and updates.
+- Appointment booking and validation.
+- Appointment ownership and access restrictions.
+- Appointment cancellation and rescheduling.
+- Staff appointment management and status updates.
+- Custom 404 and 500 error pages.
+
+### Running the Tests
+
+Run the complete test suite using:
+
+```bash
+python manage.py test --keepdb
+```
+
+The `--keepdb` option preserves the test database between runs, avoiding repeated database creation and deletion.
+
+The latest recorded test result:
+
+- **Total tests:** 26
+- **Passed:** 26
+- **Failed:** 0
+- **Errors:** 0
+
+Django system checks also reported no issues.
 
 ## Setup
 
@@ -83,9 +150,23 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root directory, beside `manage.py`, and configure the required environment variables using your own credentials.
+### Environment Configuration
 
-Do not commit or share your `.env` file.
+Create a `.env` file in the project root directory, beside `manage.py`.
+
+Configure the required environment variables using your own credentials:
+
+```env
+SECRET_KEY=your-secret-key
+DEBUG=True
+DATABASE_URL=your-supabase-postgresql-connection-string
+```
+
+Use the appropriate `DEBUG` setting for your environment. Set `DEBUG=False` when deploying.
+
+Do not commit or share your `.env` file. Use `.env.example` as a reference for the required environment variables.
+
+### Database Migration
 
 Apply the database migrations:
 
@@ -93,13 +174,13 @@ Apply the database migrations:
 python manage.py migrate
 ```
 
-Create an administrator account if needed:
+### Create an Administrator Account
 
 ```bash
 python manage.py createsuperuser
 ```
 
-Run the development server:
+### Run the Development Server
 
 ```bash
 python manage.py runserver
@@ -124,14 +205,18 @@ Open the application at:
 
 RadFlow uses Supabase PostgreSQL for persistent data storage.
 
-The appointment feature includes the following models:
+### Account Model
 
-- Modality
-- ImagingService
-- Equipment
-- TimeSlot
-- Appointment
-- AppointmentLog
+- `CustomUser`
+
+### Appointment Models
+
+- `Modality`
+- `ImagingService`
+- `Equipment`
+- `TimeSlot`
+- `Appointment`
+- `AppointmentLog`
 
 Database migrations are maintained in the respective apps' `migrations/` directories.
 
@@ -145,18 +230,19 @@ python manage.py migrate
 
 The project uses Git and GitHub for version control.
 
-The following branches were used:
+The PD3 branching workflow follows these guidelines:
 
-- `main` – stable integration branch.
-- `develop` – integration branch for completed features.
-- `feature/appointment-booking` – appointment booking implementation.
-- `feature/appointment-management` – appointment management implementation.
+- `main` – stable branch containing the finalized project.
+- `develop` – integration branch for completed work.
+- `fix/<issue>` – branches for fixing identified issues.
+- `hardening/<area>` – branches for improving security, validation, and data integrity.
+- `test/<area>` – branches for adding or improving automated tests.
 
-Feature branches were merged into `develop` through pull requests, followed by a pull request from `develop` into `main`.
+Work branches are created from `develop` and merged through pull requests. Once the PD3 work is complete, `develop` is merged into `main` through a final pull request.
 
 ## Not Yet Implemented
 
-The following planned features are outside the completed PD2 core feature:
+The following planned features are outside the completed PD2 and PD3 core scope:
 
 - Queue Management
 - Waitlist Management
@@ -172,3 +258,30 @@ The following planned features are outside the completed PD2 core feature:
 ## Repository
 
 [RadFlow – GitHub Repository](https://github.com/JasmineSarsaba/RadFlow-Sarsaba-JasmineBlyss-G08)
+
+
+## Running Automated Tests
+
+RadFlow includes automated tests for account management, appointment management, access control, and custom error pages.
+
+### Run the test suite
+
+1. Activate the virtual environment.
+2. Make sure your `.env` file contains the required database configuration.
+3. Run:
+
+```bash
+python manage.py test
+```
+
+Django will create a test database, execute the automated tests, and display the results in the terminal.
+
+### Run tests for individual applications
+
+```bash
+python manage.py test accounts
+python manage.py test appointments
+python manage.py test config
+```
+
+A successful test run should finish with `OK` and report that all tests passed.

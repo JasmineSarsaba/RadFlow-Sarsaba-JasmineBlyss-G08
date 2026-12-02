@@ -1,48 +1,386 @@
 {% extends "accounts/base.html" %}
 
+{% block title %}Book an Appointment | RadFlow{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
-    <h2>Book an Imaging Appointment</h2>
-    <p>Select an imaging service and an available time slot.</p>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">
-                {{ message }}
+<style>
+    .booking-page {
+        max-width: 1050px;
+        margin: 10px auto;
+    }
+
+    .booking-heading {
+        margin-bottom: 28px;
+    }
+
+    .booking-heading h1 {
+        font-size: 30px;
+        color: #102d46;
+        margin: 0 0 8px;
+    }
+
+    .booking-heading p {
+        color: #647b8a;
+        margin: 0;
+        font-size: 15px;
+    }
+
+    .booking-layout {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .booking-card,
+    .booking-info {
+        background: white;
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 5px 24px rgba(16, 45, 70, 0.07);
+        border: 1px solid #e5edf1;
+    }
+
+    .section-heading {
+        font-size: 19px;
+        color: #17364b;
+        margin: 0 0 8px;
+    }
+
+    .section-description {
+        font-size: 13px;
+        color: #718592;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+
+    .booking-form .form-group {
+        margin-bottom: 21px;
+    }
+
+    .booking-form label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #29485c;
+        margin: 0 0 8px;
+    }
+
+    .booking-form input,
+    .booking-form select,
+    .booking-form textarea {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid #dce6eb;
+        border-radius: 8px;
+        background: #fbfdfe;
+        color: #17364b;
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .booking-form input:focus,
+    .booking-form select:focus,
+    .booking-form textarea:focus {
+        outline: none;
+        border-color: #078b91;
+        box-shadow: 0 0 0 3px rgba(7, 139, 145, 0.12);
+    }
+
+    .booking-form textarea {
+        resize: vertical;
+        min-height: 95px;
+    }
+
+    .field-help {
+        font-size: 12px;
+        color: #82939e;
+        margin-top: 6px;
+    }
+
+    .field-errors,
+    .booking-form .errorlist {
+        color: #b42318;
+        font-size: 13px;
+        margin: 7px 0 0;
+        padding-left: 18px;
+    }
+
+    .form-errors {
+        padding: 13px 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        background: #fff0f0;
+        border: 1px solid #f5c2c2;
+        color: #b42318;
+        font-size: 14px;
+    }
+
+    .booking-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+        flex-wrap: wrap;
+    }
+
+    .booking-btn {
+        padding: 13px 20px;
+        border-radius: 8px;
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        text-align: center;
+        transition: 0.2s;
+    }
+
+    .booking-btn-primary {
+        background: #087f91;
+        color: white;
+        flex: 1;
+    }
+
+    .booking-btn-primary:hover {
+        background: #066b79;
+    }
+
+    .booking-btn-secondary {
+        background: #edf3f6;
+        color: #345468;
+    }
+
+    .booking-btn-secondary:hover {
+        background: #dfeaf0;
+    }
+
+    .booking-info {
+        background: #fafdff;
+    }
+
+    .info-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #e5f5f5;
+        color: #078b91;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        margin-bottom: 18px;
+    }
+
+    .booking-info h3 {
+        color: #17364b;
+        font-size: 18px;
+        margin: 0 0 12px;
+    }
+
+    .booking-info p {
+        color: #718592;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .booking-tips {
+        padding: 0;
+        list-style: none;
+        margin-top: 22px;
+    }
+
+    .booking-tips li {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        color: #456173;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .tip-check {
+        color: #078b91;
+        font-weight: bold;
+    }
+
+    .privacy-note {
+        border-top: 1px solid #e3edf1;
+        padding-top: 18px;
+        margin-top: 22px;
+        font-size: 12px;
+        color: #82939e;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 750px) {
+        .booking-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-card,
+        .booking-info {
+            padding: 21px;
+        }
+
+        .booking-heading h1 {
+            font-size: 25px;
+        }
+    }
+
+    @media (max-width: 450px) {
+        .booking-actions {
+            flex-direction: column;
+        }
+
+        .booking-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="booking-page">
+
+    <div class="booking-heading">
+        <h1>Book an Imaging Appointment</h1>
+        <p>Schedule your diagnostic imaging appointment by selecting a service and an available time slot.</p>
+    </div>
+
+    <div class="booking-layout">
+
+        <!-- Booking Form -->
+        <section class="booking-card">
+
+            <h2 class="section-heading">Appointment Details</h2>
+            <p class="section-description">
+                Complete the information below to schedule your imaging appointment.
+            </p>
+
+            <form method="POST" class="booking-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors" role="alert">
+                        <strong>Please review the following:</strong>
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.service.id_for_label }}">
+                        Imaging Service <span style="color:#b42318;">*</span>
+                    </label>
+
+                    {{ form.service }}
+
+                    {% if form.service.errors %}
+                        <div class="field-errors">
+                            {{ form.service.errors }}
+                        </div>
+                    {% endif %}
+
+                    <p class="field-help">
+                        Select the diagnostic imaging procedure you need.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.time_slot.id_for_label }}">
+                        Available Time Slot <span style="color:#b42318;">*</span>
+                    </label>
+
+                    {{ form.time_slot }}
+
+                    {% if form.time_slot.errors %}
+                        <div class="field-errors">
+                            {{ form.time_slot.errors }}
+                        </div>
+                    {% endif %}
+
+                    <p class="field-help">
+                        Only available future time slots are displayed.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.remarks.id_for_label }}">
+                        Additional Remarks
+                    </label>
+
+                    {{ form.remarks }}
+
+                    {% if form.remarks.errors %}
+                        <div class="field-errors">
+                            {{ form.remarks.errors }}
+                        </div>
+                    {% endif %}
+
+                    <p class="field-help">
+                        Optional. Add any additional information relevant to your appointment.
+                    </p>
+                </div>
+
+                <div class="booking-actions">
+                    <button type="submit" class="booking-btn booking-btn-primary">
+                        Confirm Appointment →
+                    </button>
+
+                    <a href="{% url 'my_appointments' %}"
+                       class="booking-btn booking-btn-secondary">
+                        My Appointments
+                    </a>
+                </div>
+
+            </form>
+        </section>
+
+        <!-- Information Panel -->
+        <aside class="booking-info">
+
+            <div class="info-icon">✚</div>
+
+            <h3>Before You Book</h3>
+
+            <p>
+                Please review your selected imaging service and appointment
+                schedule before confirming your booking.
+            </p>
+
+            <ul class="booking-tips">
+                <li>
+                    <span class="tip-check">✓</span>
+                    <span>Choose the imaging service appropriate for your appointment.</span>
+                </li>
+
+                <li>
+                    <span class="tip-check">✓</span>
+                    <span>Select an available date and time slot.</span>
+                </li>
+
+                <li>
+                    <span class="tip-check">✓</span>
+                    <span>Double-check your appointment details before submission.</span>
+                </li>
+
+                <li>
+                    <span class="tip-check">✓</span>
+                    <span>Review your appointment history to check your booking status.</span>
+                </li>
+            </ul>
+
+            <div class="privacy-note">
+                <strong>Appointment Reminder</strong>
+                <p>
+                    Booking availability may change. Your appointment is
+                    confirmed only after the system successfully processes
+                    your request.
+                </p>
             </div>
-        {% endfor %}
-    {% endif %}
 
-    <form method="POST">
-        {% csrf_token %}
+        </aside>
 
-        {{ form.non_field_errors }}
-
-        <div class="mb-3">
-            <label for="{{ form.service.id_for_label }}">Imaging Service</label>
-            {{ form.service }}
-            {{ form.service.errors }}
-        </div>
-
-        <div class="mb-3">
-            <label for="{{ form.time_slot.id_for_label }}">Available Time Slot</label>
-            {{ form.time_slot }}
-            {{ form.time_slot.errors }}
-        </div>
-
-        <div class="mb-3">
-            <label for="{{ form.remarks.id_for_label }}">Remarks (Optional)</label>
-            {{ form.remarks }}
-            {{ form.remarks.errors }}
-        </div>
-
-        <button type="submit" class="btn btn-primary">
-            Confirm Appointment
-        </button>
-
-        <a href="{% url 'my_appointments' %}" class="btn btn-secondary">
-            My Appointments
-        </a>
-    </form>
+    </div>
 </div>
+
 {% endblock %}

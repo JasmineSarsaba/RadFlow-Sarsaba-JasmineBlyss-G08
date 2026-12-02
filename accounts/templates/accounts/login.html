@@ -1,149 +1,117 @@
+{% extends "accounts/base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In | RadFlow</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+{% block title %}Sign In | RadFlow{% endblock %}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f6f8;
-            color: #17364b;
-            min-height: 100vh;
-        }
+{% block content %}
+<style>
+    .auth-layout {
+        max-width: 950px;
+        margin: 35px auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 35px;
+        align-items: center;
+    }
+    .auth-intro h1 {
+        font-size: 36px;
+        color: #102d46;
+        margin-bottom: 15px;
+    }
+    .auth-intro p {
+        color: #718493;
+        line-height: 1.8;
+    }
+    .auth-card {
+        background: white;
+        padding: 35px;
+        border-radius: 15px;
+        box-shadow: 0 8px 30px rgba(20,55,75,.07);
+    }
+    .auth-card h2 { margin: 0 0 8px; color: #17364b; }
+    .auth-subtitle { color: #80909b; font-size: 14px; margin-bottom: 25px; }
+    .auth-card label {
+        display: block;
+        margin: 18px 0 8px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+    .auth-card input {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #dce5e9;
+        border-radius: 7px;
+    }
+    .auth-card input:focus {
+        outline: none;
+        border-color: #078b91;
+        box-shadow: 0 0 0 3px rgba(7,139,145,.1);
+    }
+    .auth-button {
+        width: 100%;
+        margin-top: 25px;
+        padding: 14px;
+        background: #078b91;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .auth-button:hover { background: #066f76; }
+    .auth-link {
+        text-align: center;
+        margin-top: 22px;
+        font-size: 13px;
+        color: #718493;
+    }
+    .auth-link a { color: #078b91; font-weight: bold; }
+    .form-errors { color: #b42318; font-size: 13px; margin-top: 6px; }
+    @media(max-width: 700px) {
+        .auth-layout { grid-template-columns: 1fr; margin: 15px auto; }
+        .auth-intro h1 { font-size: 29px; }
+        .auth-card { padding: 25px; }
+    }
+</style>
 
-        nav {
-            background: #102d46;
-            padding: 20px 8%;
-            color: white;
-            font-size: 25px;
-            font-weight: bold;
-        }
-
-        nav span { color: #36c2bd; }
-
-        .container {
-            max-width: 950px;
-            margin: 70px auto;
-            padding: 20px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 40px;
-            align-items: center;
-        }
-
-        .intro h1 { font-size: 38px; margin-bottom: 18px; }
-        .intro p { color: #718493; line-height: 1.8; }
-
-        .card {
-            background: white;
-            padding: 38px;
-            border-radius: 15px;
-            box-shadow: 0 10px 35px rgba(20,55,75,.08);
-        }
-
-        h2 { margin-bottom: 10px; }
-
-        .subtitle { color: #80909b; font-size: 14px; margin-bottom: 25px; }
-
-        label { display: block; font-size: 13px; font-weight: bold; margin: 18px 0 8px; }
-
-        input {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #dce5e9;
-            border-radius: 7px;
-            font-size: 14px;
-        }
-
-        input:focus { outline: 1px solid #078b91; }
-
-        button {
-            width: 100%;
-            margin-top: 25px;
-            padding: 15px;
-            background: #078b91;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover { background: #066f76; }
-
-        .error {
-            background: #fff0f0;
-            color: #b42318;
-            padding: 12px;
-            border-radius: 7px;
-            font-size: 13px;
-            margin-bottom: 15px;
-        }
-
-        .link {
-            text-align: center;
-            margin-top: 22px;
-            font-size: 13px;
-            color: #718493;
-        }
-
-        a { color: #078b91; font-weight: bold; }
-
-        @media(max-width: 700px) {
-            .container { grid-template-columns: 1fr; margin: 25px auto; }
-        }
-    </style>
-</head>
-<body>
-
-<nav>Rad<span>Flow</span></nav>
-
-<main class="container">
-    <section class="intro">
+<div class="auth-layout">
+    <section class="auth-intro">
         <h1>Welcome back.</h1>
         <p>
-            Sign in to your RadFlow account to manage your
-            diagnostic imaging appointments and stay updated
-            with your healthcare schedule.
+            Sign in to your RadFlow account to manage your diagnostic
+            imaging appointments and stay updated with your healthcare schedule.
         </p>
     </section>
 
-    <section class="card">
+    <section class="auth-card">
         <h2>Sign in to RadFlow</h2>
-        <p class="subtitle">Enter your account credentials below.</p>
-
-        {% if messages %}
-            {% for message in messages %}
-                <div class="error">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
+        <p class="auth-subtitle">Enter your account credentials below.</p>
 
         <form method="POST">
             {% csrf_token %}
 
             {% if form.non_field_errors %}
-                <div class="error">{{ form.non_field_errors }}</div>
+                <div class="form-errors">{{ form.non_field_errors }}</div>
             {% endif %}
 
-            <label>Email address</label>
+            <label for="{{ form.username.id_for_label }}">Email address</label>
             {{ form.username }}
+            {% for error in form.username.errors %}
+                <div class="form-errors">{{ error }}</div>
+            {% endfor %}
 
-            <label>Password</label>
+            <label for="{{ form.password.id_for_label }}">Password</label>
             {{ form.password }}
+            {% for error in form.password.errors %}
+                <div class="form-errors">{{ error }}</div>
+            {% endfor %}
 
-            <button type="submit">Sign In</button>
+            <button type="submit" class="auth-button">Sign In</button>
         </form>
 
-        <div class="link">
+        <div class="auth-link">
             Don't have an account?
             <a href="{% url 'register' %}">Create one</a>
         </div>
     </section>
-</main>
-
-</body>
-</html>
+</div>
+{% endblock %}

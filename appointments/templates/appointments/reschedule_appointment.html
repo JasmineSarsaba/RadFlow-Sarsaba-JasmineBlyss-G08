@@ -3,55 +3,349 @@
 {% block title %}Reschedule Appointment | RadFlow{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2>Reschedule Appointment</h2>
 
-    <p>
-        Reference Number:
-        <strong>{{ appointment.reference_number }}</strong>
-    </p>
+<style>
+    .reschedule-page {
+        max-width: 1000px;
+        margin: 10px auto;
+    }
 
-    <p>
-        Current Service:
-        <strong>{{ appointment.service.service_name }}</strong>
-    </p>
+    .page-heading {
+        margin-bottom: 25px;
+    }
 
-    <p>
-        Current Schedule:
-        {{ appointment.time_slot.slot_date }}
-        | {{ appointment.time_slot.start_time }}
-        - {{ appointment.time_slot.end_time }}
-    </p>
+    .page-heading h1 {
+        font-size: 29px;
+        color: #102d46;
+        margin: 0 0 8px;
+    }
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert">
-                {{ message }}
+    .page-heading p {
+        color: #718592;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .reschedule-layout {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .reschedule-card,
+    .schedule-card {
+        background: white;
+        border: 1px solid #e5edf1;
+        border-radius: 14px;
+        padding: 27px;
+        box-shadow: 0 5px 20px rgba(16,45,70,.06);
+    }
+
+    .reschedule-card h2,
+    .schedule-card h2 {
+        color: #17364b;
+        font-size: 19px;
+        margin: 0 0 8px;
+    }
+
+    .description {
+        color: #718592;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+
+    .appointment-detail {
+        padding: 15px;
+        background: #f3f8fa;
+        border: 1px solid #e4edf1;
+        border-radius: 9px;
+        margin-bottom: 23px;
+    }
+
+    .detail-label {
+        color: #82939e;
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: .5px;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        color: #17364b;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .detail-value:last-child {
+        margin-bottom: 0;
+    }
+
+    .reference-number {
+        color: #087f91;
+    }
+
+    .reschedule-form label {
+        display: block;
+        color: #29485c;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .reschedule-form select {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #dce6eb;
+        border-radius: 8px;
+        background: #fbfdfe;
+        color: #17364b;
+        font-size: 14px;
+    }
+
+    .reschedule-form select:focus {
+        outline: none;
+        border-color: #078b91;
+        box-shadow: 0 0 0 3px rgba(7,139,145,.12);
+    }
+
+    .field-help {
+        color: #82939e;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .field-errors,
+    .reschedule-form .errorlist {
+        color: #b42318;
+        font-size: 13px;
+        margin-top: 7px;
+        padding-left: 18px;
+    }
+
+    .form-errors {
+        background: #fff0f0;
+        border: 1px solid #f5c2c2;
+        color: #b42318;
+        padding: 13px 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .confirm-btn {
+        background: #087f91;
+        color: white;
+        flex: 1;
+    }
+
+    .confirm-btn:hover {
+        background: #066b79;
+    }
+
+    .back-btn {
+        background: #edf3f6;
+        color: #345468;
+    }
+
+    .back-btn:hover {
+        background: #dfeaf0;
+    }
+
+    .schedule-icon {
+        width: 48px;
+        height: 48px;
+        background: #e5f5f5;
+        color: #087f91;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        margin-bottom: 17px;
+    }
+
+    .schedule-card p {
+        color: #718592;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .schedule-note {
+        border-top: 1px solid #e3edf1;
+        padding-top: 17px;
+        margin-top: 20px;
+        font-size: 12px;
+        color: #718592;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 750px) {
+        .reschedule-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .reschedule-card,
+        .schedule-card {
+            padding: 21px;
+        }
+    }
+
+    @media (max-width: 450px) {
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .action-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="reschedule-page">
+
+    <div class="page-heading">
+        <h1>Reschedule Appointment</h1>
+        <p>Choose a new available schedule for your imaging appointment.</p>
+    </div>
+
+    <div class="reschedule-layout">
+
+        <!-- Rescheduling Form -->
+        <section class="reschedule-card">
+
+            <h2>Appointment Details</h2>
+            <p class="description">
+                Review your current appointment and select a new available time slot.
+            </p>
+
+            <div class="appointment-detail">
+
+                <div class="detail-label">Reference Number</div>
+                <div class="detail-value reference-number">
+                    {{ appointment.reference_number }}
+                </div>
+
+                <div class="detail-label">Imaging Service</div>
+                <div class="detail-value">
+                    {{ appointment.service.service_name }}
+                </div>
+
+                <div class="detail-label">Current Schedule</div>
+                <div class="detail-value">
+                    {{ appointment.time_slot.slot_date|date:"M d, Y" }}<br>
+                    {{ appointment.time_slot.start_time|time:"g:i A" }}
+                    -
+                    {{ appointment.time_slot.end_time|time:"g:i A" }}
+                </div>
+
             </div>
-        {% endfor %}
-    {% endif %}
 
-    <form method="POST">
-        {% csrf_token %}
+            <h2>Choose a New Schedule</h2>
+            <p class="description">
+                Select an available time slot that works best for you.
+            </p>
 
-        {{ form.non_field_errors }}
+            <form method="POST" class="reschedule-form">
+                {% csrf_token %}
 
-        <label for="{{ form.time_slot.id_for_label }}">
-            {{ form.time_slot.label }}
-        </label>
+                {% if form.non_field_errors %}
+                    <div class="form-errors" role="alert">
+                        <strong>Please review the following:</strong>
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
 
-        {{ form.time_slot }}
-        {{ form.time_slot.errors }}
+                <label for="{{ form.time_slot.id_for_label }}">
+                    {{ form.time_slot.label }}
+                </label>
 
-        <p style="margin-top: 15px;">
-            Please select an available time slot.
-        </p>
+                {{ form.time_slot }}
 
-        <button type="submit">Confirm Rescheduling</button>
+                {% if form.time_slot.errors %}
+                    <div class="field-errors">
+                        {{ form.time_slot.errors }}
+                    </div>
+                {% endif %}
 
-        <a href="{% url 'my_appointments' %}" class="btn">
-            Go Back
-        </a>
-    </form>
+                <p class="field-help">
+                    Only future available slots with compatible equipment are displayed.
+                </p>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="action-btn confirm-btn">
+                        Confirm New Schedule →
+                    </button>
+
+                    <a href="{% url 'my_appointments' %}"
+                       class="action-btn back-btn">
+                        Go Back
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- Information Panel -->
+        <aside class="schedule-card">
+
+            <div class="schedule-icon">◷</div>
+
+            <h2>Before Rescheduling</h2>
+
+            <p>
+                Please review the following reminders before confirming
+                your new appointment schedule.
+            </p>
+
+            <p>
+                ✓ Choose a future available time slot.
+            </p>
+
+            <p>
+                ✓ The new equipment must support your selected imaging service.
+            </p>
+
+            <p>
+                ✓ Make sure the new schedule does not overlap with another appointment.
+            </p>
+
+            <div class="schedule-note">
+                <strong>Rescheduling Policy</strong>
+                <p>
+                    Appointments can only be rescheduled at least two hours
+                    before their scheduled start time.
+                </p>
+            </div>
+
+        </aside>
+
+    </div>
+
 </div>
+
 {% endblock %}
