@@ -1,67 +1,105 @@
+{% extends "accounts/base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Staff Dashboard | RadFlow</title>
-    <style>
-        body { margin:0; font-family:Arial,sans-serif; background:#f1f6f8; color:#17364b; }
-        header { background:#102d46; color:white; padding:22px 7%; display:flex; justify-content:space-between; align-items:center; }
-        header strong { font-size:24px; }
-        header span { color:#36c2bd; }
-        main { max-width:1050px; margin:45px auto; padding:20px; }
-        .welcome { margin-bottom:30px; }
-        .welcome h1 { font-size:30px; }
-        .welcome p { color:#718493; }
-        .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-        .card { background:white; padding:25px; border-radius:12px; box-shadow:0 5px 20px #17364b0c; }
-        .card h3 { color:#078b91; }
-        .card p { color:#718493; font-size:14px; }
-        .logout { background:#078b91; color:white; padding:10px 16px; border:0; border-radius:6px; cursor:pointer; }
-        @media(max-width:650px) { .cards { grid-template-columns:1fr; } }
-    </style>
-</head>
-<body>
-<header>
-    <strong>Rad<span>Flow</span></strong>
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button class="logout" type="submit">Log Out</button>
-    </form>
-</header>
+{% block title %}Staff Dashboard | RadFlow{% endblock %}
 
-<main>
-    <section class="welcome">
+{% block content %}
+<style>
+    .staff-dashboard { max-width: 1100px; margin: 10px auto; }
+    .staff-welcome { margin-bottom: 28px; }
+    .staff-welcome h1 { color: #102d46; font-size: 29px; margin-bottom: 8px; }
+    .staff-welcome p { color: #718493; margin: 0; }
+    .staff-label {
+        color: #718493;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        margin-bottom: 15px;
+    }
+    .staff-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+    .staff-card {
+        background: white;
+        border: 1px solid #e5edf1;
+        border-radius: 13px;
+        padding: 24px;
+        box-shadow: 0 5px 20px rgba(16,45,70,.05);
+    }
+    .staff-card h3 { color: #17364b; margin: 0 0 9px; font-size: 18px; }
+    .staff-card p {
+        color: #718493;
+        font-size: 13px;
+        line-height: 1.6;
+        min-height: 40px;
+    }
+    .staff-link {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 10px 15px;
+        background: #078b91;
+        color: white;
+        text-decoration: none;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+    .staff-link:hover { background: #066f76; }
+    .staff-note {
+        color: #82939e;
+        font-size: 12px;
+        margin-top: 10px;
+    }
+    @media(max-width: 650px) {
+        .staff-grid { grid-template-columns: 1fr; }
+        .staff-welcome h1 { font-size: 24px; }
+    }
+</style>
+
+<div class="staff-dashboard">
+    <section class="staff-welcome">
         <h1>Welcome, {{ request.user.first_name }}!</h1>
-        <p>Here is your staff dashboard.</p>
+        <p>Here's an overview of your RadFlow staff account.</p>
     </section>
 
-    <section class="cards">
-        <div class="card">
-            <h3>Appointment Management</h3>
-            <p>Manage patient appointments and schedules.</p>
+    <div class="staff-label">Staff workspace</div>
 
-            <a href="{% url 'staff_appointments' %}" class="logout">
+    <section class="staff-grid">
+        <div class="staff-card">
+            <h3>Appointment Management</h3>
+            <p>View patient appointments and update their statuses.</p>
+            <a href="{% url 'staff_appointments' %}" class="staff-link">
                 Manage Appointments
             </a>
         </div>
-        <div class="card">
+
+        <div class="staff-card">
             <h3>Queue Management</h3>
-            <p>Monitor patient queues and waitlists.</p>
+            <p>Keep track of patients and their appointment progress.</p>
+            <span class="staff-note">Use the appointment management page to review current bookings.</span>
         </div>
-        <div class="card">
+
+        <div class="staff-card">
             <h3>Imaging Services</h3>
-            <p>Manage available diagnostic imaging services.</p>
+            <p>Review the diagnostic imaging services available in RadFlow.</p>
+            <span class="staff-note">Service administration is not available on this dashboard.</span>
         </div>
-        <div class="card">
+
+        <div class="staff-card">
             <h3>Equipment Management</h3>
-            <p>Manage imaging equipment availability.</p>
+            <p>Review equipment availability and its current appointment assignments.</p>
+            <span class="staff-note">Equipment administration is not available on this dashboard.</span>
         </div>
-        <div class="card">
-            <h3><a href="{% url 'profile' %}">My Profile</a></h3>
-            <p>View and manage staff schedules.</p>
+
+        <div class="staff-card">
+            <h3>My Profile</h3>
+            <p>View and update your personal account information.</p>
+            <a href="{% url 'profile' %}" class="staff-link">
+                Manage Profile
+            </a>
         </div>
     </section>
-</main>
-</body>
-</html>
+</div>
+{% endblock %}
