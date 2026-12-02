@@ -3,77 +3,542 @@
 {% block title %}Manage Appointments | RadFlow{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2>Manage Patient Appointments</h2>
-    <p>View appointments and update their statuses.</p>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert">
-                {{ message }}
+<style>
+    .staff-page {
+        max-width: 1250px;
+        margin: 10px auto;
+    }
+
+    .page-heading {
+        margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+        color: #102d46;
+        font-size: 29px;
+        margin: 0 0 8px;
+    }
+
+    .page-heading p {
+        color: #718592;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .overview-card,
+    .management-card {
+        background: white;
+        border: 1px solid #e5edf1;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 5px 20px rgba(16,45,70,.06);
+    }
+
+    .overview-card {
+        margin-bottom: 23px;
+        background: #fafdff;
+    }
+
+    .overview-card h3 {
+        color: #17364b;
+        font-size: 17px;
+        margin: 0 0 7px;
+    }
+
+    .overview-card p {
+        color: #718592;
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .management-card h2 {
+        color: #17364b;
+        font-size: 19px;
+        margin: 0 0 20px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .staff-table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+    }
+
+    .staff-table th {
+        background: #f2f7f9;
+        color: #526c7d;
+        padding: 14px 12px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        border: none;
+        border-bottom: 1px solid #e2ebef;
+    }
+
+    .staff-table td {
+        padding: 16px 12px;
+        border: none;
+        border-bottom: 1px solid #edf1f3;
+        color: #345468;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .staff-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .reference {
+        color: #087f91;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .patient-name {
+        font-weight: 600;
+        color: #17364b;
+    }
+
+    .patient-email {
+        display: block;
+        color: #82939e;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-scheduled,
+    .status-rescheduled {
+        background: #e8f2ff;
+        color: #2463a5;
+    }
+
+    .status-in-progress {
+        background: #fff3dc;
+        color: #956000;
+    }
+
+    .status-completed {
+        background: #e5f6ec;
+        color: #187443;
+    }
+
+    .status-cancelled {
+        background: #ffeded;
+        color: #b42318;
+    }
+
+    .status-form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 140px;
+    }
+
+    .status-form select {
+        width: 100%;
+        padding: 9px;
+        border: 1px solid #dce6eb;
+        border-radius: 7px;
+        background: #fbfdfe;
+        color: #345468;
+        font-size: 12px;
+    }
+
+    .update-btn {
+        padding: 9px 12px;
+        background: #087f91;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .update-btn:hover {
+        background: #066b79;
+    }
+
+    .complete-btn {
+        background: #187443;
+    }
+
+    .complete-btn:hover {
+        background: #125d35;
+    }
+
+    .no-actions {
+        color: #91a0a9;
+        font-size: 12px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+    .empty-state h3 {
+        color: #17364b;
+        font-size: 19px;
+    }
+
+    .empty-state p {
+        color: #82939e;
+        font-size: 14px;
+    }
+
+    /* Confirmation dialog */
+
+    .status-dialog {
+        width: min(420px, calc(100% - 30px));
+        padding: 28px;
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 15px 50px rgba(0,0,0,.2);
+        color: #17364b;
+    }
+
+    .status-dialog::backdrop {
+        background: rgba(13,35,53,.55);
+        backdrop-filter: blur(2px);
+    }
+
+    .dialog-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #e8f4f6;
+        color: #087f91;
+        font-size: 23px;
+        margin-bottom: 17px;
+    }
+
+    .status-dialog h3 {
+        font-size: 20px;
+        margin: 0 0 10px;
+    }
+
+    .status-dialog p {
+        color: #718592;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .dialog-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .dialog-actions button {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .keep-btn {
+        background: #edf3f6;
+        color: #345468;
+    }
+
+    .confirm-btn {
+        background: #087f91;
+        color: white;
+    }
+
+    .confirm-danger {
+        background: #b42318;
+    }
+
+    @media (max-width: 650px) {
+        .page-heading h1 {
+            font-size: 24px;
+        }
+
+        .management-card,
+        .overview-card {
+            padding: 17px;
+        }
+    }
+</style>
+
+<div class="staff-page">
+
+    <div class="page-heading">
+        <h1>Appointment Management</h1>
+        <p>Review patient appointments and manage their current statuses.</p>
+    </div>
+
+    <div class="overview-card">
+        <h3>Staff Appointment Overview</h3>
+        <p>
+            View scheduled imaging appointments, monitor their progress,
+            and update appointment statuses based on their current state.
+        </p>
+    </div>
+
+    <section class="management-card">
+
+        <h2>Patient Appointments</h2>
+
+        {% if appointments %}
+
+            <div class="table-wrapper">
+
+                <table class="staff-table">
+
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Patient</th>
+                            <th>Service</th>
+                            <th>Equipment</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for appointment in appointments %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="reference">
+                                        {{ appointment.reference_number }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="patient-name">
+                                        {{ appointment.patient.first_name }}
+                                        {{ appointment.patient.last_name }}
+                                    </span>
+                                    <span class="patient-email">
+                                        {{ appointment.patient.email }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ appointment.service.service_name }}
+                                </td>
+
+                                <td>
+                                    {{ appointment.time_slot.equipment.equipment_name }}
+                                </td>
+
+                                <td>
+                                    {{ appointment.time_slot.slot_date|date:"M d, Y" }}
+                                </td>
+
+                                <td>
+                                    {{ appointment.time_slot.start_time|time:"g:i A" }}
+                                    -
+                                    {{ appointment.time_slot.end_time|time:"g:i A" }}
+                                </td>
+
+                                <td>
+
+                                    <span class="status
+                                        {% if appointment.appointment_status == 'Scheduled' %}
+                                            status-scheduled
+                                        {% elif appointment.appointment_status == 'Rescheduled' %}
+                                            status-rescheduled
+                                        {% elif appointment.appointment_status == 'In Progress' %}
+                                            status-in-progress
+                                        {% elif appointment.appointment_status == 'Completed' %}
+                                            status-completed
+                                        {% elif appointment.appointment_status == 'Cancelled' %}
+                                            status-cancelled
+                                        {% endif %}
+                                    ">
+                                        {{ appointment.appointment_status }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {% if appointment.appointment_status == "Scheduled" or appointment.appointment_status == "Rescheduled" %}
+
+                                        <form
+                                            method="POST"
+                                            action="{% url 'update_appointment_status' appointment.id %}"
+                                            class="status-form"
+                                            onsubmit="return confirmStatusChange(event, this)"
+                                        >
+                                            {% csrf_token %}
+
+                                            <select name="status" required>
+                                                <option value="">Select status</option>
+                                                <option value="In Progress">In Progress</option>
+                                                <option value="Cancelled">Cancelled</option>
+                                            </select>
+
+                                            <button type="submit" class="update-btn">
+                                                Update Status
+                                            </button>
+                                        </form>
+
+                                    {% elif appointment.appointment_status == "In Progress" %}
+
+                                        <form
+                                            method="POST"
+                                            action="{% url 'update_appointment_status' appointment.id %}"
+                                            class="status-form"
+                                            onsubmit="return confirmStatusChange(event, this)"
+                                        >
+                                            {% csrf_token %}
+
+                                            <input type="hidden" name="status" value="Completed">
+
+                                            <button type="submit" class="update-btn complete-btn">
+                                                Mark Completed
+                                            </button>
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="no-actions">
+                                            No actions available
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
             </div>
-        {% endfor %}
-    {% endif %}
 
-    {% if appointments %}
-        <div style="overflow-x: auto; margin-top: 20px;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Reference</th>
-                        <th>Patient</th>
-                        <th>Service</th>
-                        <th>Equipment</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Status</th>
-                        <th>Update Status</th>
-                    </tr>
-                </thead>
+        {% else %}
 
-                <tbody>
-                    {% for appointment in appointments %}
-                    <tr>
-                        <td>{{ appointment.reference_number }}</td>
-                        <td>{{ appointment.patient.first_name }} {{ appointment.patient.last_name }}</td>
-                        <td>{{ appointment.service.service_name }}</td>
-                        <td>{{ appointment.time_slot.equipment.equipment_name }}</td>
-                        <td>{{ appointment.time_slot.slot_date }}</td>
-                        <td>
-                            {{ appointment.time_slot.start_time }}
-                            - {{ appointment.time_slot.end_time }}
-                        </td>
-                        <td>{{ appointment.appointment_status }}</td>
-                        <td>
-                            {% if appointment.appointment_status == "Scheduled" or appointment.appointment_status == "Rescheduled" %}
-                                <form method="POST" action="{% url 'update_appointment_status' appointment.id %}">
-                                    {% csrf_token %}
-                                    <select name="status" required>
-                                        <option value="">Select status</option>
-                                        <option value="In Progress">In Progress</option>
-                                        <option value="Cancelled">Cancelled</option>
-                                    </select>
-                                    <button type="submit">Update</button>
-                                </form>
+            <div class="empty-state">
+                <h3>No Appointments Found</h3>
+                <p>There are currently no patient appointments to display.</p>
+            </div>
 
-                            {% elif appointment.appointment_status == "In Progress" %}
-                                <form method="POST" action="{% url 'update_appointment_status' appointment.id %}">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="status" value="Completed">
-                                    <button type="submit">Mark Completed</button>
-                                </form>
+        {% endif %}
 
-                            {% else %}
-                                No actions available
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <p>No appointments found.</p>
-    {% endif %}
+    </section>
+
 </div>
+
+<!-- Status confirmation dialog -->
+
+<dialog id="statusDialog" class="status-dialog">
+
+    <div class="dialog-icon" id="statusDialogIcon">!</div>
+
+    <h3 id="statusDialogTitle">Confirm Status Update</h3>
+
+    <p id="statusDialogMessage">
+        Are you sure you want to update this appointment?
+    </p>
+
+    <div class="dialog-actions">
+
+        <button type="button" class="keep-btn" onclick="closeStatusDialog()">
+            Go Back
+        </button>
+
+        <button type="button" class="confirm-btn" id="confirmStatusButton"
+                onclick="submitStatusForm()">
+            Confirm Update
+        </button>
+
+    </div>
+
+</dialog>
+
+<script>
+    let selectedStatusForm = null;
+
+    function confirmStatusChange(event, form) {
+        event.preventDefault();
+
+        const status = form.querySelector('[name="status"]').value;
+
+        if (!status) {
+            return false;
+        }
+
+        selectedStatusForm = form;
+
+        const title = document.getElementById("statusDialogTitle");
+        const message = document.getElementById("statusDialogMessage");
+        const button = document.getElementById("confirmStatusButton");
+        const icon = document.getElementById("statusDialogIcon");
+
+        if (status === "Cancelled") {
+            title.textContent = "Cancel Appointment?";
+            message.textContent =
+                "Are you sure you want to cancel this patient appointment?";
+            button.textContent = "Yes, Cancel";
+            button.classList.add("confirm-danger");
+            icon.textContent = "!";
+        } else if (status === "Completed") {
+            title.textContent = "Complete Appointment?";
+            message.textContent =
+                "Confirm that this imaging appointment has been completed.";
+            button.textContent = "Mark Completed";
+            button.classList.remove("confirm-danger");
+            icon.textContent = "✓";
+        } else {
+            title.textContent = "Start Appointment?";
+            message.textContent =
+                "Are you sure you want to mark this appointment as In Progress?";
+            button.textContent = "Start Appointment";
+            button.classList.remove("confirm-danger");
+            icon.textContent = "◷";
+        }
+
+        document.getElementById("statusDialog").showModal();
+
+        return false;
+    }
+
+    function closeStatusDialog() {
+        document.getElementById("statusDialog").close();
+        selectedStatusForm = null;
+    }
+
+    function submitStatusForm() {
+        if (selectedStatusForm) {
+            selectedStatusForm.submit();
+        }
+    }
+</script>
+
 {% endblock %}

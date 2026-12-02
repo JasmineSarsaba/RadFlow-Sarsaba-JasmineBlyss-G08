@@ -7,7 +7,7 @@ from django.db import transaction, IntegrityError
 from django.utils import timezone
 
 from .forms import AppointmentBookingForm, AppointmentRescheduleForm
-from .models import Appointment, TimeSlot, AppointmentLog
+from .models import Appointment, TimeSlot, AppointmentLog, Equipment
 
 
 def get_appointment_start(appointment):
@@ -338,11 +338,13 @@ def staff_appointments(request):
         {"appointments": appointments}
     )
 
-
 @login_required
 def update_appointment_status(request, appointment_id):
     if request.user.role != "STAFF":
-        messages.error(request, "Only authorized staff can update appointments.")
+        messages.error(
+            request,
+            "Only authorized staff can update appointments."
+        )
         return redirect("dashboard")
 
     if request.method != "POST":
@@ -358,7 +360,13 @@ def update_appointment_status(request, appointment_id):
 
         new_status = request.POST.get("status")
         old_status = appointment.appointment_status
-        equipment = appointment.time_slot.equipment
+
+        # Lock the appointment's time slot before changing its status.
+        time_slot = TimeSlot.objects.select_for_update().get(
+            pk=appointment.time_slot_id
+        )
+
+        equipment = time_slot.equipment
 
         allowed_transitions = {
             Appointment.Status.SCHEDULED: [
@@ -375,20 +383,31 @@ def update_appointment_status(request, appointment_id):
         }
 
         if new_status not in allowed_transitions.get(old_status, []):
-            messages.error(request, "Invalid appointment status transition.")
+            messages.error(
+                request,
+                "Invalid appointment status transition."
+            )
             return redirect("staff_appointments")
 
         if new_status == Appointment.Status.IN_PROGRESS:
-            if equipment.equipment_status != "Available":
-                messages.error(request, "This equipment is not available.")
+            if equipment.equipment_status != Equipment.Status.AVAILABLE:
+                messages.error(
+                    request,
+                    "This equipment is not available."
+                )
                 return redirect("staff_appointments")
 
-            equipment.equipment_status = "In Use"
+            equipment.equipment_status = Equipment.Status.IN_USE
             equipment.save(update_fields=["equipment_status"])
 
         elif new_status == Appointment.Status.COMPLETED:
-            equipment.equipment_status = "Available"
+            equipment.equipment_status = Equipment.Status.AVAILABLE
             equipment.save(update_fields=["equipment_status"])
+
+        elif new_status == Appointment.Status.CANCELLED:
+            # Release the reserved time slot.
+            time_slot.slot_status = TimeSlot.Status.OPEN
+            time_slot.save(update_fields=["slot_status"])
 
         appointment.appointment_status = new_status
         appointment.save(update_fields=[

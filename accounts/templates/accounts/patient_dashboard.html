@@ -1,67 +1,105 @@
+{% extends "accounts/base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Patient Dashboard | RadFlow</title>
-    <style>
-        body { margin:0; font-family:Arial,sans-serif; background:#f1f6f8; color:#17364b; }
-        header { background:#102d46; color:white; padding:22px 7%; display:flex; justify-content:space-between; align-items:center; }
-        header strong { font-size:24px; }
-        header span { color:#36c2bd; }
-        main { max-width:1050px; margin:45px auto; padding:20px; }
-        .welcome { margin-bottom:30px; }
-        .welcome h1 { font-size:30px; }
-        .welcome p { color:#718493; }
-        .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-        .card { background:white; padding:25px; border-radius:12px; box-shadow:0 5px 20px #17364b0c; }
-        .card h3 { color:#078b91; }
-        .card p { color:#718493; font-size:14px; }
-        .logout { background:#078b91; color:white; padding:10px 16px; border:0; border-radius:6px; cursor:pointer; }
-        @media(max-width:650px) { .cards { grid-template-columns:1fr; } }
-    </style>
-</head>
-<body>
-<header>
-    <strong>Rad<span>Flow</span></strong>
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button class="logout" type="submit">Log Out</button>
-    </form>
-</header>
+{% block title %}Patient Dashboard | RadFlow{% endblock %}
 
-<main>
+{% block content %}
+<style>
+    .dashboard { max-width: 1100px; margin: 10px auto; }
+    .welcome { margin-bottom: 28px; }
+    .welcome h1 { color: #102d46; font-size: 29px; margin-bottom: 8px; }
+    .welcome p { color: #718493; margin: 0; }
+    .dashboard-label {
+        color: #718493;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        margin-bottom: 15px;
+    }
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+    .dashboard-card {
+        background: white;
+        border: 1px solid #e5edf1;
+        border-radius: 13px;
+        padding: 24px;
+        box-shadow: 0 5px 20px rgba(16,45,70,.05);
+    }
+    .dashboard-card h3 { color: #17364b; margin: 0 0 9px; font-size: 18px; }
+    .dashboard-card p {
+        color: #718493;
+        font-size: 13px;
+        line-height: 1.6;
+        min-height: 40px;
+    }
+    .dashboard-link {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 10px 15px;
+        background: #078b91;
+        color: white;
+        text-decoration: none;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+    .dashboard-link:hover { background: #066f76; }
+    .secondary-link {
+        background: #eaf4f5;
+        color: #087f80;
+        margin-left: 5px;
+    }
+    .secondary-link:hover { background: #d8eeee; }
+    @media(max-width: 650px) {
+        .dashboard-grid { grid-template-columns: 1fr; }
+        .welcome h1 { font-size: 24px; }
+    }
+</style>
+
+<div class="dashboard">
     <section class="welcome">
         <h1>Welcome, {{ request.user.first_name }}!</h1>
-        <p>Here is your patient dashboard.</p>
+        <p>Here's an overview of your RadFlow patient account.</p>
     </section>
 
-    <section class="cards">
-        <div class="card">
-            <h3>Appointments</h3>
-            <p>View and manage your imaging appointments.</p>
+    <div class="dashboard-label">Your account</div>
 
-            <a href="{% url 'book_appointment' %}" class="btn">
+    <section class="dashboard-grid">
+        <div class="dashboard-card">
+            <h3>Appointments</h3>
+            <p>Schedule a diagnostic imaging appointment or manage your existing bookings.</p>
+            <a href="{% url 'book_appointment' %}" class="dashboard-link">
                 Book an Appointment
             </a>
-
-            <a href="{% url 'my_appointments' %}" class="btn">
-                View My Appointments
+            <a href="{% url 'my_appointments' %}" class="dashboard-link secondary-link">
+                My Appointments
             </a>
         </div>
-        <div class="card">
+
+        <div class="dashboard-card">
             <h3>Appointment History</h3>
-            <p>Review your previous appointments.</p>
+            <p>Review your previous appointments and their recorded statuses.</p>
+            <a href="{% url 'my_appointments' %}" class="dashboard-link secondary-link">
+                View Appointments
+            </a>
         </div>
-        <div class="card">
+
+        <div class="dashboard-card">
             <h3>Notifications</h3>
-            <p>Stay updated with important information.</p>
+            <p>Stay informed about important information related to your appointments.</p>
+            <span class="dashboard-label">Appointment updates appear in your account.</span>
         </div>
-        <div class="card">
-            <h3><a href="{% url 'profile' %}">My Profile</a></h3>
-            <p>View and update your personal information.</p>
+
+        <div class="dashboard-card">
+            <h3>My Profile</h3>
+            <p>View and update your personal account information.</p>
+            <a href="{% url 'profile' %}" class="dashboard-link">
+                Manage Profile
+            </a>
         </div>
     </section>
-</main>
-</body>
-</html>
+</div>
+{% endblock %}
