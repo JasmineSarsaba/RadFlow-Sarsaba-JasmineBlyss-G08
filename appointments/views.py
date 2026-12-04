@@ -27,7 +27,7 @@ def book_appointment(request):
         return redirect("dashboard")
 
     if request.method == "POST":
-        form = AppointmentBookingForm(request.POST)
+        form = AppointmentBookingForm(request.POST, patient=request.user)
 
         if form.is_valid():
             try:
@@ -79,7 +79,7 @@ def book_appointment(request):
                 return redirect("book_appointment")
 
     else:
-        form = AppointmentBookingForm()
+        form = AppointmentBookingForm(patient=request.user)
 
     return render(
         request,

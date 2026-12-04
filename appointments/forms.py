@@ -25,8 +25,10 @@ class AppointmentBookingForm(forms.ModelForm):
             }),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, patient=None, **kwargs):
         super().__init__(*args, **kwargs)
+
+        self.patient = patient
 
         self.fields["service"].queryset = ImagingService.objects.filter(
             is_active=True
@@ -83,6 +85,27 @@ class AppointmentBookingForm(forms.ModelForm):
                     "time_slot",
                     "This time slot has already been booked."
                 )
+
+            # BR-21: a patient may not have two active appointments
+            # with overlapping time slots.
+            if self.patient is not None:
+                overlapping = Appointment.objects.filter(
+                    patient=self.patient,
+                    time_slot__slot_date=time_slot.slot_date,
+                    appointment_status__in=[
+                        Appointment.Status.SCHEDULED,
+                        Appointment.Status.RESCHEDULED,
+                        Appointment.Status.IN_PROGRESS,
+                    ],
+                    time_slot__start_time__lt=time_slot.end_time,
+                    time_slot__end_time__gt=time_slot.start_time,
+                )
+
+                if overlapping.exists():
+                    self.add_error(
+                        "time_slot",
+                        "You already have another appointment during this time."
+                    )
 
         return cleaned_data
 
