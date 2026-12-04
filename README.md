@@ -159,10 +159,11 @@ Configure the required environment variables using your own credentials:
 ```env
 SECRET_KEY=your-secret-key
 DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
 DATABASE_URL=your-supabase-postgresql-connection-string
 ```
 
-Use the appropriate `DEBUG` setting for your environment. Set `DEBUG=False` when deploying.
+`DEBUG` and `ALLOWED_HOSTS` are read from `.env`. Keep `DEBUG=True` while developing. To see the custom 404/500 pages, set `DEBUG=False` and keep `ALLOWED_HOSTS` set (for example `localhost,127.0.0.1`); with `DEBUG=False` and no allowed hosts, Django rejects every request.
 
 Do not commit or share your `.env` file. Use `.env.example` as a reference for the required environment variables.
 
@@ -285,3 +286,13 @@ python manage.py test config
 ```
 
 A successful test run should finish with `OK` and report that all tests passed.
+
+### If the test database cannot be created (Supabase)
+
+Django creates a separate `test_...` database for the tests, so the database user must be allowed to create databases.
+
+- Stop `python manage.py runserver` and close any database client connected to the project database, then run `python manage.py test --noinput`.
+- Use the **direct** or **session** connection string (port `5432`) in `DATABASE_URL`, not the transaction pooler.
+- Alternatively, point `DATABASE_URL` at a local PostgreSQL database while testing.
+
+`python manage.py test --keepdb --noinput` reuses the test database between runs.
