@@ -4,6 +4,26 @@ from django.db.models import Q
 
 from .models import Appointment, ImagingService, TimeSlot
 
+class ModalitySelect(forms.Select):
+    """Select that adds data-modality to each option so the page can
+    show only the time slots that match the chosen imaging service."""
+
+    def create_option(self, name, value, label, selected, index,
+                      subindex=None, attrs=None):
+        option = super().create_option(
+            name, value, label, selected, index,
+            subindex=subindex, attrs=attrs
+        )
+        instance = getattr(value, "instance", None)
+
+        if instance is not None:
+            modality_id = getattr(instance, "modality_id", None)
+            if modality_id is None:
+                modality_id = instance.equipment.modality_id
+            option["attrs"]["data-modality"] = modality_id
+
+        return option
+
 
 class AppointmentBookingForm(forms.ModelForm):
 
@@ -12,10 +32,10 @@ class AppointmentBookingForm(forms.ModelForm):
         fields = ["service", "time_slot", "remarks"]
 
         widgets = {
-            "service": forms.Select(attrs={
-                "class": "form-input",
+            "service": ModalitySelect(attrs={
+            "class": "form-input",
             }),
-            "time_slot": forms.Select(attrs={
+            "time_slot": ModalitySelect(attrs={
                 "class": "form-input",
             }),
             "remarks": forms.Textarea(attrs={
