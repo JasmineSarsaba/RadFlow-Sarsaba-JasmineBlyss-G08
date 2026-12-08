@@ -3,103 +3,88 @@
 {% block title %}Staff Dashboard | RadFlow{% endblock %}
 
 {% block content %}
-<style>
-    .staff-dashboard { max-width: 1100px; margin: 10px auto; }
-    .staff-welcome { margin-bottom: 28px; }
-    .staff-welcome h1 { color: #102d46; font-size: 29px; margin-bottom: 8px; }
-    .staff-welcome p { color: #718493; margin: 0; }
-    .staff-label {
-        color: #718493;
-        font-size: 12px;
-        font-weight: bold;
-        text-transform: uppercase;
-        letter-spacing: .7px;
-        margin-bottom: 15px;
-    }
-    .staff-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 18px;
-    }
-    .staff-card {
-        background: white;
-        border: 1px solid #e5edf1;
-        border-radius: 13px;
-        padding: 24px;
-        box-shadow: 0 5px 20px rgba(16,45,70,.05);
-    }
-    .staff-card h3 { color: #17364b; margin: 0 0 9px; font-size: 18px; }
-    .staff-card p {
-        color: #718493;
-        font-size: 13px;
-        line-height: 1.6;
-        min-height: 40px;
-    }
-    .staff-link {
-        display: inline-block;
-        margin-top: 10px;
-        padding: 10px 15px;
-        background: #078b91;
-        color: white;
-        text-decoration: none;
-        border-radius: 7px;
-        font-size: 13px;
-        font-weight: bold;
-    }
-    .staff-link:hover { background: #066f76; }
-    .staff-note {
-        color: #82939e;
-        font-size: 12px;
-        margin-top: 10px;
-    }
-    @media(max-width: 650px) {
-        .staff-grid { grid-template-columns: 1fr; }
-        .staff-welcome h1 { font-size: 24px; }
-    }
-</style>
-
-<div class="staff-dashboard">
-    <section class="staff-welcome">
+<section class="hero">
+    <div>
         <h1>Welcome, {{ request.user.first_name }}!</h1>
-        <p>Here's an overview of your RadFlow staff account.</p>
-    </section>
+        <p>Here is today's imaging schedule and equipment overview.</p>
+    </div>
+    <a href="{% url 'staff_appointments' %}" class="btn">Manage Appointments</a>
+</section>
 
-    <div class="staff-label">Staff workspace</div>
+<section class="stat-grid">
+    <div class="stat">
+        <div class="stat-label">Today's Appointments</div>
+        <div class="stat-value">{{ today_count }}</div>
+        <div class="stat-note">Scheduled for today</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Awaiting Start</div>
+        <div class="stat-value">{{ pending_count }}</div>
+        <div class="stat-note">Scheduled or rescheduled</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value">{{ in_progress_count }}</div>
+        <div class="stat-note">Currently being imaged</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Equipment Available</div>
+        <div class="stat-value">{{ equipment_available }}/{{ equipment_total }}</div>
+        <div class="stat-note">Ready for use</div>
+    </div>
+</section>
 
-    <section class="staff-grid">
-        <div class="staff-card">
-            <h3>Appointment Management</h3>
-            <p>View patient appointments and update their statuses.</p>
-            <a href="{% url 'staff_appointments' %}" class="staff-link">
-                Manage Appointments
-            </a>
+<section class="dash-grid">
+    <div class="panel">
+        <h3>Today's Schedule</h3>
+        <p class="panel-sub">Appointments scheduled for today.</p>
+
+        {% for appointment in todays_appointments %}
+            <div class="row-item">
+                <div>
+                    <div class="row-title">
+                        {{ appointment.time_slot.start_time|time:"g:i A" }}
+                        &middot; {{ appointment.service.service_name }}
+                    </div>
+                    <div class="row-sub">
+                        {{ appointment.patient.first_name }} {{ appointment.patient.last_name }}
+                        &middot; {{ appointment.time_slot.equipment.equipment_name }}
+                    </div>
+                </div>
+                <span class="pill pill-{{ appointment.appointment_status|slugify }}">
+                    {{ appointment.appointment_status }}
+                </span>
+            </div>
+        {% empty %}
+            <p class="empty">No appointments are scheduled for today.</p>
+        {% endfor %}
+    </div>
+
+    <div class="panel-stack">
+        <div class="panel">
+            <h3>Equipment Availability</h3>
+            <p class="panel-sub">Current status of each machine.</p>
+
+            {% for item in equipment_list %}
+                <div class="row-item">
+                    <div>
+                        <div class="row-title">{{ item.equipment_name }}</div>
+                        <div class="row-sub">{{ item.modality.name }}{% if item.location %} &middot; {{ item.location }}{% endif %}</div>
+                    </div>
+                    <span class="pill pill-{{ item.equipment_status|slugify }}">{{ item.equipment_status }}</span>
+                </div>
+            {% empty %}
+                <p class="empty">No equipment has been added yet.</p>
+            {% endfor %}
         </div>
 
-        <div class="staff-card">
-            <h3>Queue Management</h3>
-            <p>Keep track of patients and their appointment progress.</p>
-            <span class="staff-note">Use the appointment management page to review current bookings.</span>
+        <div class="panel">
+            <h3>Quick Actions</h3>
+            <div class="quick-links">
+                <a href="{% url 'staff_appointments' %}">Manage Appointments</a>
+                <a href="{% url 'profile' %}">Manage Profile</a>
+            </div>
         </div>
-
-        <div class="staff-card">
-            <h3>Imaging Services</h3>
-            <p>Review the diagnostic imaging services available in RadFlow.</p>
-            <span class="staff-note">Service administration is not available on this dashboard.</span>
-        </div>
-
-        <div class="staff-card">
-            <h3>Equipment Management</h3>
-            <p>Review equipment availability and its current appointment assignments.</p>
-            <span class="staff-note">Equipment administration is not available on this dashboard.</span>
-        </div>
-
-        <div class="staff-card">
-            <h3>My Profile</h3>
-            <p>View and update your personal account information.</p>
-            <a href="{% url 'profile' %}" class="staff-link">
-                Manage Profile
-            </a>
-        </div>
-    </section>
-</div>
+    </div>
+</section>
 {% endblock %}
